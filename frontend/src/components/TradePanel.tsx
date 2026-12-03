@@ -160,7 +160,7 @@ export function TradePanel({ d }: { d: ReturnType<typeof useMarketData> }) {
         {leverage > 100 && (
           <div className="mt-2 rounded-lg border border-short/60 bg-short/10 p-2 text-sm text-short" role="alert">
             <strong>Con 1000x, un movimento dello 0,1% contro di te ti liquida.</strong>
-            {q && <div className="text-xs">Con {leverage}x vieni liquidato con un movimento di circa {fmtPct(q.liqDistanceBps * 100, 4)} contro di te.</div>}
+            {q && <div className="text-xs">Con {leverage}x vieni liquidato con un movimento di circa {fmtPct(q.liqDistanceBps, 4)} contro di te.</div>}
           </div>
         )}
         {levTooHigh && <div className="mt-1 text-xs text-short">Leva oltre il limite per questo margine ({maxLev}x): fino a 0,1 ETH 1000x, fino a 1 ETH 200x, oltre 50x.</div>}
