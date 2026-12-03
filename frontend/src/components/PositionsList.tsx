@@ -1,21 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { parseEther } from "viem";
 import { marketWriteAbi } from "@/lib/abi-extra";
-import { fmt, fmtEth, fmtPrice, fmtSigned } from "@/lib/format";
+import { fmt, fmtEth, fmtPrice, fmtSigned, parseEthInput } from "@/lib/format";
 import { useDeadline, useDeployment, useTx, useUserPositions } from "@/lib/hooks";
 import { BPS } from "@/lib/math";
 
 type PositionView = NonNullable<ReturnType<typeof useUserPositions>["data"]>[number];
 
-function parse(v: string): bigint {
-  try {
-    return v ? parseEther(v.replace(",", ".")) : 0n;
-  } catch {
-    return 0n;
-  }
-}
 
 function Row({ v, onDone }: { v: PositionView; onDone: () => void }) {
   const { deployment } = useDeployment();
@@ -35,12 +27,14 @@ function Row({ v, onDone }: { v: PositionView; onDone: () => void }) {
     if (await send(`Chiudi #${v.id}`, { address: market, abi: marketWriteAbi, functionName: "closePosition", args: [v.id, acceptable, deadline(), receiveETH] })) onDone();
   }
   async function saveTriggers() {
-    if (!market) return;
-    if (await send(`SL/TP #${v.id}`, { address: market, abi: marketWriteAbi, functionName: "setStopLossTakeProfit", args: [v.id, parse(sl), parse(tp)] })) {
+    if (!market || slParsed === null || tpParsed === null) return;
+    if (await send(`SL/TP #${v.id}`, { address: market, abi: marketWriteAbi, functionName: "setStopLossTakeProfit", args: [v.id, slParsed, tpParsed] })) {
       setEdit(false);
       onDone();
     }
   }
+  const slParsed = parseEthInput(sl);
+  const tpParsed = parseEthInput(tp);
   const token = p.collateralToken === 0 ? "WETH" : "wstETH";
   return (
     <>
@@ -70,7 +64,8 @@ function Row({ v, onDone }: { v: PositionView; onDone: () => void }) {
               <div className="flex flex-wrap items-end gap-2">
                 <label className="text-xs text-slate-400">Stop Loss<input className="input mt-1 w-32" value={sl} onChange={(e) => setSl(e.target.value)} placeholder="0 = off" /></label>
                 <label className="text-xs text-slate-400">Take Profit<input className="input mt-1 w-32" value={tp} onChange={(e) => setTp(e.target.value)} placeholder="0 = off" /></label>
-                <button className="btn bg-slate-700 hover:bg-slate-600" onClick={saveTriggers}>Salva SL/TP</button>
+                <button className="btn bg-slate-700 hover:bg-slate-600" disabled={slParsed === null || tpParsed === null} onClick={saveTriggers}>Salva SL/TP</button>
+                {(slParsed === null || tpParsed === null) && <span className="text-xs text-short">Prezzo non valido</span>}
               </div>
             )}
             {p.collateralToken === 0 && (

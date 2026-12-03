@@ -1,25 +1,18 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { maxUint256, parseEther, type Address } from "viem";
+import { maxUint256, type Address } from "viem";
 import { useAccount, useReadContract } from "wagmi";
 import { TOKEN_WETH, TOKEN_WSTETH } from "@/config/contracts";
 import { mockErc20Abi } from "@/lib/abi";
 import { marketWriteAbi } from "@/lib/abi-extra";
-import { fmtEth, fmtPct, fmtPrice, fmtSigned, fmtUsd, WAD } from "@/lib/format";
+import { fmtEth, fmtPct, fmtPrice, fmtSigned, fmtUsd, parseEthInput, parseSlippageBps, WAD } from "@/lib/format";
 import { useDeadline, useDeployment, useTx, type useMarketData } from "@/lib/hooks";
 import { BPS, MAX_LEVERAGE, OPEN_FEE_BPS, quote } from "@/lib/math";
 
 type Collateral = "ETH" | "WETH" | "wstETH";
 const PRESETS = [1, 10, 50, 100, 200, 500, 1000];
 
-function parse(v: string): bigint {
-  try {
-    return v ? parseEther(v.replace(",", ".")) : 0n;
-  } catch {
-    return 0n;
-  }
-}
 
 export function TradePanel({ d }: { d: ReturnType<typeof useMarketData> }) {
   const { address } = useAccount();
@@ -34,7 +27,7 @@ export function TradePanel({ d }: { d: ReturnType<typeof useMarketData> }) {
   const [tp, setTp] = useState("");
 
   const price = d.price;
-  const amountWei = parse(amount);
+  const amountWei = parseEthInput(amount) ?? 0n;
   const marginEth = collateral === "wstETH" ? (price ? (amountWei * price) / WAD : 0n) : amountWei;
   const qLong = useMemo(() => (price ? quote(marginEth, leverage, true, price) : undefined), [marginEth, leverage, price]);
   const qShort = useMemo(() => (price ? quote(marginEth, leverage, false, price) : undefined), [marginEth, leverage, price]);
@@ -56,10 +49,18 @@ export function TradePanel({ d }: { d: ReturnType<typeof useMarketData> }) {
   const required = amountWei + (feeTokens * 101n) / 100n;
   const needsApproval = tokenAddr !== undefined && (allowance as bigint | undefined ?? 0n) < required;
 
-  const slipBps = BigInt(Math.round(Number(slippage.replace(",", ".") || "0") * 100));
-  const triggers = () => [parse(sl), parse(tp)] as const;
+  const slipParsed = parseSlippageBps(slippage);
+  const slipBps = slipParsed ?? 0n;
+  const slParsed = parseEthInput(sl);
+  const tpParsed = parseEthInput(tp);
+  const inputError =
+    parseEthInput(amount) === null ? "Importo non valido" :
+    slipParsed === null ? "Slippage non valido (0-50%)" :
+    slParsed === null ? "Stop Loss non valido" :
+    tpParsed === null ? "Take Profit non valido" : undefined;
+  const triggers = () => [slParsed ?? 0n, tpParsed ?? 0n] as const;
 
-  const disabled = !address || !price || amountWei === 0n || levTooHigh || tooSmall || d.paused || d.sequencerOk === false;
+  const disabled = !address || !price || inputError !== undefined || amountWei === 0n || levTooHigh || tooSmall || d.paused || d.sequencerOk === false;
 
   async function open(isLong: boolean) {
     if (!deployment?.market || !price) return;
@@ -199,6 +200,8 @@ export function TradePanel({ d }: { d: ReturnType<typeof useMarketData> }) {
         </div>
         <div className="mt-1 text-xs text-slate-500">Long: SL sotto e TP sopra il prezzo d&apos;ingresso. Short: il contrario. I trigger usano il prezzo oracolo.</div>
       </details>
+
+      {inputError && <div className="text-sm text-short">{inputError}</div>}
 
       {needsApproval ? (
         <button className="btn w-full bg-sky-600 hover:bg-sky-500" disabled={!address} onClick={approve}>

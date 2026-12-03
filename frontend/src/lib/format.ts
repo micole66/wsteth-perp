@@ -1,4 +1,4 @@
-import { formatUnits } from "viem";
+import { formatUnits, parseEther } from "viem";
 
 export const WAD = 10n ** 18n;
 
@@ -33,4 +33,23 @@ export function errorMessage(e: unknown): string {
   const name = err?.cause?.data?.errorName;
   const msg = err?.shortMessage ?? err?.message ?? String(e);
   return name && !msg.includes(name) ? `${msg} (${name})` : msg;
+}
+
+/** Parses a decimal ETH/price input ("1,25" or "1.25"). Empty → 0n, invalid → null. */
+export function parseEthInput(v: string): bigint | null {
+  const t = v.trim().replace(",", ".");
+  if (!t) return 0n;
+  if (!/^\d*\.?\d+$|^\d+\.$/.test(t)) return null;
+  try {
+    return parseEther(t);
+  } catch {
+    return null;
+  }
+}
+
+/** Parses a slippage percentage ("0,3" or "0.3%") into bps; invalid or out of [0, 50]% → null. */
+export function parseSlippageBps(v: string): bigint | null {
+  const n = Number(v.trim().replace(",", ".").replace(/%$/, ""));
+  if (!Number.isFinite(n) || n < 0 || n > 50) return null;
+  return BigInt(Math.round(n * 100));
 }
