@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-bg text-slate-200 antialiased;
+}
+
+.panel {
+  @apply rounded-xl border border-border bg-panel p-4;
+}
+
+.input {
+  @apply w-full rounded-lg border border-border bg-bg px-3 py-2 text-sm outline-none focus:border-sky-500;
+}
+
+.btn {
+  @apply rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40;
+}
+
+input[type="range"].lev::-webkit-slider-thumb {
+  @apply h-4 w-4 cursor-pointer appearance-none rounded-full bg-white;
+}
