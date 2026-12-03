@@ -308,7 +308,7 @@ contract WstETHPerpMarket is ERC20, Ownable2Step, Pausable, ReentrancyGuard {
         Position memory pos = _getPosition(id);
         oracle.checkSequencer();
         uint256 spot = oracle.update();
-        uint256 mark = oracle.twap();
+        uint256 mark = _liquidationMark(pos.isLong, spot, oracle.twap());
         _accrueFunding();
 
         (int256 pnl, int256 funding, int256 equity) = _positionValue(pos, mark);
@@ -474,8 +474,21 @@ contract WstETHPerpMarket is ERC20, Ownable2Step, Pausable, ReentrancyGuard {
     function isLiquidatable(uint256 id) public view returns (bool) {
         Position memory pos = _positions[id];
         if (pos.owner == address(0)) return false;
-        (,, int256 equity) = _positionValue(pos, oracle.twap());
+        uint256 spot;
+        try oracle.peekPrice() returns (uint256 p) {
+            spot = p;
+        } catch {
+            return false;
+        }
+        (,, int256 equity) = _positionValue(pos, _liquidationMark(pos.isLong, spot, oracle.twap()));
         return equity < int256(_maintenance(pos));
+    }
+
+    /// @dev Liquidation requires both the 5-minute TWAP and spot to breach maintenance: the TWAP alone could still
+    ///      contain pre-entry prices right after a jump, spot alone is easier to manipulate.
+    function _liquidationMark(bool isLong, uint256 spot, uint256 twapPrice) internal pure returns (uint256) {
+        if (isLong) return spot > twapPrice ? spot : twapPrice;
+        return spot < twapPrice ? spot : twapPrice;
     }
 
     function isTriggerExecutable(uint256 id) external view returns (bool hit) {
