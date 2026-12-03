@@ -12,3 +12,4 @@ contracts/cache/
 next-env.d.ts
 contracts/broadcast/
 contracts/deployments/local.json
+*.tsbuildinfo
