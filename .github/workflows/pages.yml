@@ -36,6 +36,9 @@ jobs:
           export NEXT_PUBLIC_SEPOLIA_ORACLE=$(jq -r .oracle $D)
           export NEXT_PUBLIC_SEPOLIA_WETH=$(jq -r .weth $D)
           export NEXT_PUBLIC_SEPOLIA_WSTETH=$(jq -r .wsteth $D)
+          A=../contracts/deployments/arbitrum-one.json
+          export NEXT_PUBLIC_ARBITRUM_MARKET=$(jq -r .market $A)
+          export NEXT_PUBLIC_ARBITRUM_ORACLE=$(jq -r .oracle $A)
           npx next build
         env:
           STATIC_EXPORT: "true"
