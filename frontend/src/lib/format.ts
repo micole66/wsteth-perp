@@ -49,7 +49,9 @@ export function parseEthInput(v: string): bigint | null {
 
 /** Parses a slippage percentage ("0,3" or "0.3%") into bps; invalid or out of [0, 50]% → null. */
 export function parseSlippageBps(v: string): bigint | null {
-  const n = Number(v.trim().replace(",", ".").replace(/%$/, ""));
-  if (!Number.isFinite(n) || n < 0 || n > 50) return null;
+  const t = v.trim().replace(",", ".").replace(/%$/, "").trim();
+  if (!/^\d*\.?\d+$|^\d+\.$/.test(t)) return null;
+  const n = Number(t);
+  if (n > 50) return null;
   return BigInt(Math.round(n * 100));
 }
