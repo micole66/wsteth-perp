@@ -18,7 +18,9 @@ let lastOracleUpdate = 0;
 async function send(address: Address, abi: any, functionName: string, args: readonly unknown[] = []): Promise<Hex | undefined> {
   if (!walletClient || !account) return undefined;
   const { request } = await publicClient.simulateContract({ account, address, abi, functionName, args } as any);
-  const hash = await walletClient.writeContract(request as any);
+  const gas = await publicClient.estimateContractGas({ account, address, abi, functionName, args } as any);
+  // Oracle writes (new TWAP slot, funding accrual) can cost more at execution than at estimation time.
+  const hash = await walletClient.writeContract({ ...(request as any), gas: (gas * 13n) / 10n });
   const receipt = await publicClient.waitForTransactionReceipt({ hash });
   if (receipt.status !== "success") throw new Error(`${functionName} reverted in ${hash}`);
   return hash;

@@ -128,7 +128,9 @@ export function useTx() {
       try {
         setStatus({ kind: "pending", msg: `${label}: conferma nel wallet...` });
         const { request } = await publicClient.simulateContract({ ...(req as any), account: address });
-        const hash = await writeContractAsync(request as any);
+        const gas = await publicClient.estimateContractGas({ ...(req as any), account: address });
+        // Oracle/funding writes can cost more at execution than at estimation time (e.g. a fresh TWAP slot).
+        const hash = await writeContractAsync({ ...(request as any), gas: (gas * 13n) / 10n });
         setStatus({ kind: "pending", msg: `${label}: in attesa di conferma (${hash.slice(0, 10)}...)` });
         const receipt = await publicClient.waitForTransactionReceipt({ hash });
         if (receipt.status !== "success") throw new Error("transazione revertita");
