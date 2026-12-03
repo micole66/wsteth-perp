@@ -35,7 +35,7 @@ async function refreshMockFeeds() {
       functionName: "latestRoundData",
     })) as readonly [bigint, bigint, bigint, bigint, bigint];
     const random = cfg.mockPriceMode === "random" && feed === cfg.wstethEthFeed;
-    if (!random && now - updatedAt < 30n) continue;
+    if (now - updatedAt < BigInt(cfg.mockFeedRefreshSec)) continue;
     let next = answer;
     if (random) {
       // Stays far below the 2% single-update circuit breaker.

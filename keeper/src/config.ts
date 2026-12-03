@@ -61,6 +61,8 @@ export function loadConfig() {
     mockFeeds: isTestnet && (env("MOCK_FEEDS") ?? "true") === "true",
     mockPriceMode: (env("MOCK_PRICE_MODE") ?? "hold") as "hold" | "random",
     mockRandomWalkBps: Number(env("MOCK_RANDOM_WALK_BPS") ?? 3),
+    // Must stay below the 60s mock staleness limit; each refresh is one tx per feed.
+    mockFeedRefreshSec: Number(env("MOCK_FEED_REFRESH_SEC") ?? 30),
     once: process.argv.includes("--once"),
   };
 }

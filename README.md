@@ -17,16 +17,19 @@ Collaterale: ETH nativo (wrappato in WETH dal contratto), WETH o wstETH. Leva da
 |---|---|---|
 | Chain ID | 42161 | 421614 |
 | RPC | https://arb1.arbitrum.io/rpc | https://sepolia-rollup.arbitrum.io/rpc |
-| wstETH (bridgato) | `0x5979d7b546e38e414f7e9822514be443a4800529` | mock (deployato dallo script) |
-| WETH | `0x82aF49447D8a07e3bd95BD0d56f35241523fBab1` | mock WETH9 (deployato dallo script) |
-| Chainlink wstETH/ETH | `0xb523AE262D20A936BC152e6023996e46FDC2A95D` | mock |
-| Chainlink ETH/USD | `0x639Fe6ab55C921f74e7fac1ee960C0B6293ba612` | mock |
-| L2 Sequencer Uptime Feed | **da fornire** (`SEQUENCER_UPTIME_FEED`) | mock |
+| wstETH (bridgato) | `0x5979d7b546e38e414f7e9822514be443a4800529` | mock [`0x3Ac32FF20f96933c74Ec86643e1fF7FA0c5333e6`](https://sepolia.arbiscan.io/address/0x3Ac32FF20f96933c74Ec86643e1fF7FA0c5333e6) |
+| WETH | `0x82aF49447D8a07e3bd95BD0d56f35241523fBab1` | mock WETH9 [`0xFe560D85A44e0cFf3E0A614497691095E9B359E9`](https://sepolia.arbiscan.io/address/0xFe560D85A44e0cFf3E0A614497691095E9B359E9) |
+| Chainlink wstETH/ETH | `0xb523AE262D20A936BC152e6023996e46FDC2A95D` | mock [`0xA5FBF63f08Db4fbc55F08a36b466021AF5d3e698`](https://sepolia.arbiscan.io/address/0xA5FBF63f08Db4fbc55F08a36b466021AF5d3e698) |
+| Chainlink ETH/USD | `0x639Fe6ab55C921f74e7fac1ee960C0B6293ba612` | mock [`0x11Dd59D3cc81F0C358cCAFB5DE8b03037de615E8`](https://sepolia.arbiscan.io/address/0x11Dd59D3cc81F0C358cCAFB5DE8b03037de615E8) |
+| L2 Sequencer Uptime Feed | **da fornire** (`SEQUENCER_UPTIME_FEED`) | mock [`0x53588EA1087C997B46979E93B2551851Ee237680`](https://sepolia.arbiscan.io/address/0x53588EA1087C997B46979E93B2551851Ee237680) |
 | Uniswap V3 wstETH/WETH 0,01% | **da fornire** (`UNISWAP_V3_POOL`, opzionale) | non presente |
+| PriceOracle | non ancora deployato | [`0x7284e886964ED84b8Ef24a5cf523485eAde6CdeB`](https://sepolia.arbiscan.io/address/0x7284e886964ED84b8Ef24a5cf523485eAde6CdeB) |
+| WstETHPerpMarket | non ancora deployato | [`0x0936d13ffadA42882950100441a0fD2e0a129B70`](https://sepolia.arbiscan.io/address/0x0936d13ffadA42882950100441a0fD2e0a129B70) |
 
 Nel codice non c'è nessun indirizzo inventato: il sequencer feed e la pool Uniswap di Arbitrum One sono parametri
 obbligatori/opzionali dello script di deploy. Gli indirizzi Arbitrum One non esistono su Sepolia, quindi lì lo script
 deploya token e feed mock compatibili con Chainlink (con faucet pubblico per il wstETH mock).
+Deploy Sepolia attuale: blocco 12261736, dettagli in `contracts/deployments/arbitrum-sepolia.json`.
 
 ## Formule
 
