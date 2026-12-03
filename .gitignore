@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.local
+.next/
+out/
+cache/
+broadcast/*/31337/
+contracts/out/
+contracts/cache/
+*.log
+.DS_Store
+next-env.d.ts
+contracts/broadcast/
+contracts/deployments/local.json
