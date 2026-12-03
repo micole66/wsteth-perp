@@ -31,7 +31,7 @@ obbligatori/opzionali dello script di deploy. Gli indirizzi Arbitrum One non esi
 deploya token e feed mock compatibili con Chainlink (con faucet pubblico per il wstETH mock).
 Deploy Sepolia attuale: blocco 12261736, dettagli in `contracts/deployments/arbitrum-sepolia.json`.
 
-Deploy Arbitrum One attuale (blocco 529707463, dettagli in `contracts/deployments/arbitrum.json`):
+Deploy Arbitrum One attuale (blocco 529707463, dettagli in `contracts/deployments/arbitrum-one.json`):
 [PriceOracle](https://arbiscan.io/address/0x56579a8d46065CB4C27959FCcEC205D03Db1Dd0a),
 [WstETHPerpMarket](https://arbiscan.io/address/0x5eCe8F1b6C90c075cDa34340D2d3A738eB03D364).
 Sequencer Uptime Feed `0xFdB631F5EE196F0ed6FAa767959853A9F217697D` (documentazione Chainlink) e pool Uniswap V3
