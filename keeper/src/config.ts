@@ -43,7 +43,8 @@ export function loadConfig() {
   const oracle = (env("ORACLE_ADDRESS") ?? deployment.oracle) as Address | undefined;
   if (!market || !oracle) throw new Error(`Missing market/oracle address: set MARKET_ADDRESS/ORACLE_ADDRESS or deploy (${file})`);
 
-  const pk = env("KEEPER_PRIVATE_KEY") as Hex | undefined;
+  const rawPk = env("KEEPER_PRIVATE_KEY");
+  const pk = rawPk ? ((rawPk.startsWith("0x") ? rawPk : `0x${rawPk}`) as Hex) : undefined;
   const isTestnet = net.chain.id === arbitrumSepolia.id;
 
   return {

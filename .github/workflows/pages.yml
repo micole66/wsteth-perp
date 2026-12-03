@@ -1,0 +1,57 @@
+name: Frontend (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+    paths: ["frontend/**", "contracts/deployments/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Build static site
+        run: |
+          D=../contracts/deployments/arbitrum-sepolia.json
+          export NEXT_PUBLIC_SEPOLIA_MARKET=$(jq -r .market $D)
+          export NEXT_PUBLIC_SEPOLIA_ORACLE=$(jq -r .oracle $D)
+          export NEXT_PUBLIC_SEPOLIA_WETH=$(jq -r .weth $D)
+          export NEXT_PUBLIC_SEPOLIA_WSTETH=$(jq -r .wsteth $D)
+          npx next build
+        env:
+          STATIC_EXPORT: "true"
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+          NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID: ${{ vars.WALLETCONNECT_PROJECT_ID }}
+      - run: touch out/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

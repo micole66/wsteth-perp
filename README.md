@@ -164,3 +164,18 @@ cd ../frontend   # .env.local: NEXT_PUBLIC_ARBITRUM_SEPOLIA_RPC_URL=http://127.0
                  # NEXT_PUBLIC_ENABLE_TEST_WALLET=true (connettore "Mock" con un account anvil sbloccato, solo in locale)
 npm run dev
 ```
+
+## Deploy gratuito (GitHub Pages + GitHub Actions)
+
+Tutto gratis su un repo pubblico, senza piani a pagamento:
+
+- **Frontend**: `.github/workflows/pages.yml` esporta Next.js come sito statico (`STATIC_EXPORT=true`) con gli indirizzi
+  di `contracts/deployments/arbitrum-sepolia.json` e lo pubblica su GitHub Pages. Attivazione: Settings → Pages →
+  Source = *GitHub Actions*. Facoltativo: variabile di repo `WALLETCONNECT_PROJECT_ID` (piano free di WalletConnect Cloud);
+  i wallet injected (MetaMask, Rabby) funzionano anche senza.
+- **Keeper**: `.github/workflows/keeper.yml` esegue `npm run once` ogni 5 minuti (cron GitHub, best effort: può tardare).
+  Serve il secret di repo `KEEPER_PRIVATE_KEY` (wallet solo testnet, owner dei feed mock). Per stare dentro la
+  frequenza del cron, su Sepolia la staleness dei feed mock è impostata a 3600 s (`oracle.setStaleness(3600, 3600)`).
+  Per liquidazioni a bassa latenza su mainnet il keeper va eseguito in continuo (`npm start`) su un server.
+- **CI**: `.github/workflows/ci.yml` esegue `forge test` (incluso il fork di Arbitrum One via RPC pubblico), typecheck del
+  keeper e build del frontend.
